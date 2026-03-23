@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scripture Therapy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background-color: #faf9f6;
+      color: #2c2c2c;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      padding: 0 24px;
+      margin: 0 auto;
+    }
+
+    /* --- NAV --- */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      padding: 16px 0;
+      border-bottom: 1px solid #e8e4dc;
+      position: sticky;
+      top: 0;
+      background: #faf9f6;
+      z-index: 10;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      font-family: 'Georgia', serif;
+      font-size: 0.85rem;
+      color: #999;
+      cursor: pointer;
+      padding: 8px 4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    nav button.active {
+      color: #5c4a32;
+      border-bottom-color: #5c4a32;
+    }
+
+    nav button:hover { color: #5c4a32; }
+
+    /* --- HEADER --- */
+    header {
+      text-align: center;
+      padding-top: 60px;
+      padding-bottom: 40px;
+      transition: padding 0.4s ease;
+    }
+
+    header.compact {
+      padding-top: 32px;
+      padding-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #888;
+      font-style: italic;
+    }
+
+    /* --- SEARCH --- */
+    .search-section {
+      width: 100%;
+      margin-bottom: 40px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 18px 60px 18px 20px;
+      font-family: 'Georgia', serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      border: 1px solid #d4d0c8;
+      border-radius: 8px;
+      background: #fff;
+      color: #2c2c2c;
+      resize: none;
+      overflow: hidden;
+      min-height: 60px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #8b7355;
+      box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.1);
+    }
+
+    textarea::placeholder {
+      color: #b0a898;
+      font-style: italic;
+    }
+
+    .submit-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: #5c4a32;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: #4a3a28; }
+    .submit-btn:active { transform: scale(0.95); }
+    .submit-btn:disabled { background: #c4b9a8; cursor: not-allowed; }
+    .submit-btn svg { width: 18px; height: 18px; }
+
+    /* --- LOADING --- */
+    .loading {
+      text-align: center;
+      padding: 40px 0;
+      display: none;
+    }
+
+    .loading.active { display: block; }
+
+    .loading-text {
+      font-style: italic;
+      color: #888;
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #d4d0c8;
+      border-top-color: #8b7355;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- VERSE CARDS --- */
+    .results { width: 100%; padding-bottom: 80px; }
+
+    .verse-card {
+      background: #fff;
+      border: 1px solid #e8e4dc;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      transition: box-shadow 0.2s;
+      overflow: hidden;
+    }
+
+    .verse-card:hover {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .verse-main {
+      padding: 24px 24px 16px;
+    }
+
+    .verse-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .verse-reference {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #8b7355;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .verse-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #c4b9a8;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { color: #8b7355; }
+    .icon-btn.bookmarked { color: #5c4a32; }
+    .icon-btn.upvoted { color: #5c4a32; }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .verse-text {
+      font-size: 1.1rem;
+      line-height: 1.75;
+      color: #333;
+    }
+
+    .expand-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 24px;
+      background: #5c4a32;
+      border: none;
+      font-family: 'Georgia', serif;
+      font-size: 0.85rem;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      letter-spacing: 0.03em;
+      transition: background 0.2s;
+    }
+
+    .expand-btn:hover {
+      background: #4a3a28;
+    }
+
+    .expand-btn.open {
+      background: #4a3a28;
+    }
+
+    .verse-context {
+      padding: 0 24px 20px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .verse-context.open { display: block; }
+
+    .verse-context p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #666;
+      font-style: italic;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- PAGES (saved / history) --- */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: #b0a898;
+      font-style: italic;
+    }
+
+    .saved-card {
+      background: #fff;
+      border: 1px solid #e8e4dc;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+    }
+
+    .saved-question {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .saved-reference {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #8b7355;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .saved-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #333;
+    }
+
+    .saved-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f0ece4;
+    }
+
+    .saved-actions .icon-btn {
+      color: #c4b9a8;
+    }
+
+    .history-card {
+      background: #fff;
+      border: 1px solid #e8e4dc;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+
+    .history-card:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-question {
+      font-size: 1rem;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .history-meta {
+      font-size: 0.8rem;
+      color: #b0a898;
+    }
+
+    .error-message {
+      text-align: center;
+      color: #a05a5a;
+      padding: 24px;
+      font-style: italic;
+      display: none;
+    }
+
+    .error-message.active { display: block; }
+
+    /* --- TOAST --- */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #333;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: -apple-system, sans-serif;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* --- FOLLOW-UP PROMPT --- */
+    .follow-up {
+      text-align: center;
+      padding: 32px 0 16px;
+      display: none;
+    }
+
+    .follow-up.active { display: block; }
+
+    .follow-up p {
+      font-size: 0.95rem;
+      color: #b0a898;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .follow-up button {
+      background: none;
+      border: 1px solid #d4d0c8;
+      border-radius: 20px;
+      padding: 10px 24px;
+      font-family: 'Georgia', serif;
+      font-size: 0.9rem;
+      color: #5c4a32;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .follow-up button:hover {
+      background: #f5f0e8;
+      border-color: #8b7355;
+    }
+
+    /* --- OUR WHY --- */
+    .our-why {
+      text-align: center;
+      padding: 48px 20px 64px;
+      border-top: 1px solid #e8e4dc;
+      margin-top: 24px;
+    }
+
+    .our-why h2 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #8b7355;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .our-why p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #888;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 480px) {
+      header { padding-top: 40px; padding-bottom: 28px; }
+      header.compact { padding-top: 20px; padding-bottom: 16px; }
+      h1 { font-size: 1.6rem; }
+      .verse-main { padding: 20px; }
+      .verse-text { font-size: 1rem; }
+      .verse-context { padding: 0 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <button class="active" data-page="search">Search</button>
+      <button data-page="saved">Saved</button>
+      <button data-page="history">History</button>
+    </nav>
+
+    <!-- SEARCH PAGE -->
+    <div class="page active" id="page-search">
+      <header id="header">
+        <h1>Scripture Therapy</h1>
+        <p class="subtitle">Ask anything. Find it in the Word.</p>
+      </header>
+
+      <div class="search-section">
+        <div class="search-box">
+          <textarea id="question" rows="1" placeholder="What's on your heart or mind?" autofocus></textarea>
+          <button class="submit-btn" id="submitBtn" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p class="loading-text">Searching God's Word...</p>
+      </div>
+
+      <div class="error-message" id="error"></div>
+      <div class="results" id="results"></div>
+
+      <div class="follow-up" id="followUp">
+        <p>What else is on your heart?</p>
+        <button onclick="askAnother()">Ask another question</button>
+      </div>
+
+      <div class="our-why">
+        <h2>Our Why</h2>
+        <p>We believe the answers to all of life's questions can be found in the Word of God. They may not always be easy, or what you want to hear, but they will point you in the right direction.</p>
+      </div>
+    </div>
+
+    <!-- SAVED PAGE -->
+    <div class="page" id="page-saved">
+      <header>
+        <h1>Saved Verses</h1>
+        <p class="subtitle">Verses that spoke to you.</p>
+      </header>
+      <div id="saved-list" style="padding-bottom: 80px;"></div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page" id="page-history">
+      <header>
+        <h1>History</h1>
+        <p class="subtitle">Your past searches.</p>
+      </header>
+      <div id="history-list" style="padding-bottom: 80px;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- STATE ---
+    let savedVerses = JSON.parse(localStorage.getItem('st_saved') || '[]');
+    let searchHistory = JSON.parse(localStorage.getItem('st_history') || '[]');
+    let upvotes = JSON.parse(localStorage.getItem('st_upvotes') || '{}');
+    let currentQuestion = '';
+
+    // --- DOM ---
+    const textarea = document.getElementById('question');
+    const submitBtn = document.getElementById('submitBtn');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    const errorEl = document.getElementById('error');
+    const header = document.getElementById('header');
+    const toast = document.getElementById('toast');
+
+    // --- NAV ---
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + btn.dataset.page).classList.add('active');
+
+        if (btn.dataset.page === 'saved') renderSaved();
+        if (btn.dataset.page === 'history') renderHistory();
+      });
+    });
+
+    // --- TEXTAREA AUTO-RESIZE ---
+    textarea.addEventListener('input', () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    });
+
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        search();
+      }
+    });
+
+    submitBtn.addEventListener('click', search);
+
+    // --- SEARCH ---
+    async function search() {
+      const question = textarea.value.trim();
+      if (!question) return;
+
+      currentQuestion = question;
+      submitBtn.disabled = true;
+      loading.classList.add('active');
+      errorEl.classList.remove('active');
+      results.innerHTML = '';
+      header.classList.add('compact');
+      document.getElementById('followUp').classList.remove('active');
+
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+          showError(data.error);
+          return;
+        }
+
+        renderVerses(data.verses);
+        addToHistory(question);
+      } catch (err) {
+        showError('Something went wrong. Please try again.');
+      } finally {
+        submitBtn.disabled = false;
+        loading.classList.remove('active');
+      }
+    }
+
+    // --- RENDER VERSES ---
+    function renderVerses(verses) {
+      const followUp = document.getElementById('followUp');
+
+      results.innerHTML = verses.map((v, i) => {
+        const isBookmarked = savedVerses.some(s => s.reference === v.reference && s.question === currentQuestion);
+        const upvoteKey = currentQuestion + '||' + v.reference;
+        const isUpvoted = upvotes[upvoteKey];
+        return `
+        <div class="verse-card">
+          <div class="verse-main">
+            <div class="verse-top-row">
+              <div class="verse-reference">${v.reference}</div>
+              <div class="verse-actions">
+                <button class="icon-btn ${isUpvoted ? 'upvoted' : ''}" onclick="toggleUpvote(this)" title="This spoke to me" data-question="${escapeAttr(currentQuestion)}" data-ref="${v.reference}">
+                  <svg viewBox="0 0 24 24" fill="${isUpvoted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark(this, ${i})" title="Save verse" data-ref="${v.reference}" data-text="${escapeAttr(v.text)}" data-context="${escapeAttr(v.context || '')}">
+                  <svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn" onclick="shareVerse('${escapeAttr(v.reference)}', '${escapeAttr(v.text)}')" title="Share verse">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                    <polyline points="16 6 12 2 8 6"></polyline>
+                    <line x1="12" y1="2" x2="12" y2="15"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="verse-text">${v.text}</div>
+          </div>
+          ${v.context ? `
+          <button class="expand-btn" onclick="toggleContext(this)">Why this verse?</button>
+          <div class="verse-context">
+            <p>${v.context}</p>
+          </div>
+          ` : ''}
+        </div>`;
+      }).join('');
+
+      followUp.classList.add('active');
+    }
+
+    // --- EXPAND / COLLAPSE CONTEXT ---
+    function toggleContext(btn) {
+      const context = btn.nextElementSibling;
+      const isOpen = context.classList.contains('open');
+      context.classList.toggle('open');
+      btn.classList.toggle('open');
+      btn.textContent = isOpen ? 'Why this verse?' : 'Hide context';
+    }
+
+    // --- UPVOTE ---
+    function toggleUpvote(btn) {
+      const key = btn.dataset.question + '||' + btn.dataset.ref;
+      if (upvotes[key]) {
+        delete upvotes[key];
+        btn.classList.remove('upvoted');
+        btn.querySelector('svg').setAttribute('fill', 'none');
+      } else {
+        upvotes[key] = true;
+        btn.classList.add('upvoted');
+        btn.querySelector('svg').setAttribute('fill', 'currentColor');
+        showToast('Noted — this verse spoke to you');
+      }
+      localStorage.setItem('st_upvotes', JSON.stringify(upvotes));
+    }
+
+    // --- ASK ANOTHER ---
+    function askAnother() {
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      textarea.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- BOOKMARK ---
+    function toggleBookmark(btn, index) {
+      const ref = btn.dataset.ref;
+      const text = btn.dataset.text;
+      const context = btn.dataset.context;
+
+      const existingIndex = savedVerses.findIndex(s => s.reference === ref && s.question === currentQuestion);
+
+      if (existingIndex > -1) {
+        savedVerses.splice(existingIndex, 1);
+        btn.classList.remove('bookmarked');
+        btn.querySelector('svg').setAttribute('fill', 'none');
+        showToast('Removed from saved');
+      } else {
+        savedVerses.unshift({
+          reference: ref,
+          text: text,
+          context: context,
+          question: currentQuestion,
+          savedAt: new Date().toISOString()
+        });
+        btn.classList.add('bookmarked');
+        btn.querySelector('svg').setAttribute('fill', 'currentColor');
+        showToast('Verse saved');
+      }
+
+      localStorage.setItem('st_saved', JSON.stringify(savedVerses));
+    }
+
+    // --- SHARE ---
+    async function shareVerse(reference, text) {
+      const shareText = `"${text}"\n— ${reference} (ESV)`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ text: shareText });
+        } catch (e) {
+          // user cancelled
+        }
+      } else {
+        await navigator.clipboard.writeText(shareText);
+        showToast('Verse copied to clipboard');
+      }
+    }
+
+    // --- HISTORY ---
+    function addToHistory(question) {
+      // avoid duplicates at the top
+      searchHistory = searchHistory.filter(h => h.question !== question);
+      searchHistory.unshift({
+        question: question,
+        searchedAt: new Date().toISOString()
+      });
+      // keep last 50
+      searchHistory = searchHistory.slice(0, 50);
+      localStorage.setItem('st_history', JSON.stringify(searchHistory));
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (searchHistory.length === 0) {
+        list.innerHTML = '<div class="empty-state">No searches yet.</div>';
+        return;
+      }
+
+      list.innerHTML = searchHistory.map(h => {
+        const date = new Date(h.searchedAt);
+        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return `
+        <div class="history-card" onclick="reSearch('${escapeAttr(h.question)}')">
+          <div class="history-question">${h.question}</div>
+          <div class="history-meta">${dateStr}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function reSearch(question) {
+      // switch to search page
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelector('nav button[data-page="search"]').classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-search').classList.add('active');
+
+      textarea.value = question;
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+      search();
+    }
+
+    // --- RENDER SAVED ---
+    function renderSaved() {
+      const list = document.getElementById('saved-list');
+      if (savedVerses.length === 0) {
+        list.innerHTML = '<div class="empty-state">No saved verses yet. Tap the bookmark icon to save one.</div>';
+        return;
+      }
+
+      list.innerHTML = savedVerses.map((s, i) => `
+        <div class="saved-card">
+          <div class="saved-question">"${s.question}"</div>
+          <div class="saved-reference">${s.reference}</div>
+          <div class="saved-text">${s.text}</div>
+          <div class="saved-actions">
+            <button class="icon-btn" onclick="shareVerse('${escapeAttr(s.reference)}', '${escapeAttr(s.text)}')" title="Share">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                <polyline points="16 6 12 2 8 6"></polyline>
+                <line x1="12" y1="2" x2="12" y2="15"></line>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="removeSaved(${i})" title="Remove">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeSaved(index) {
+      savedVerses.splice(index, 1);
+      localStorage.setItem('st_saved', JSON.stringify(savedVerses));
+      renderSaved();
+      showToast('Verse removed');
+    }
+
+    // --- TOAST ---
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // --- UTILS ---
+    function escapeAttr(str) {
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add('active');
+    }
+  </script>
+</body>
+</html>
